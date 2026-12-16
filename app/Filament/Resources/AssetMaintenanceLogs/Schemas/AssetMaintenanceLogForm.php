@@ -115,7 +115,7 @@ class AssetMaintenanceLogForm
                             ->columnSpan(2),
 
                         Select::make('office_supply_id')
-                            ->label('Replacement Item')
+                            ->label('Replacement/Added Item')
                             ->options(function () {
                                 return OfficeSupplies::query()
                                     ->orderBy('name', 'asc')
@@ -133,7 +133,7 @@ class AssetMaintenanceLogForm
                             })
                             ->searchable()
                             ->preload()
-                            ->visible(fn(callable $get): bool => $get('maintenance_type') === 'replacement')
+                            ->visible(fn(callable $get): bool => $get('maintenance_type') === 'replacement' || $get('maintenance_type') === 'upgrade')
                             ->columnSpan(2),
 
                         DatePicker::make('maintenance_date')

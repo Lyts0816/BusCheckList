@@ -50,7 +50,7 @@ class MaintenanceLogsRelationManager extends RelationManager
                 ->columnSpan(1),
 
             Forms\Components\Select::make('office_supply_id')
-                ->label('Replacement Item')
+                ->label('Replacement/Added Item')
                 ->options(function (): array {
                     return OfficeSupplies::query()
                         ->orderBy('name', 'asc')
@@ -68,7 +68,7 @@ class MaintenanceLogsRelationManager extends RelationManager
                 })
                 ->searchable()
                 ->preload()
-                ->visible(fn(callable $get): bool => $get('maintenance_type') === 'replacement')
+                ->visible(fn(callable $get): bool => $get('maintenance_type') === 'replacement' || $get('maintenance_type') === 'upgrade')
                 ->columnSpan(1),
 
             Forms\Components\DatePicker::make('maintenance_date')

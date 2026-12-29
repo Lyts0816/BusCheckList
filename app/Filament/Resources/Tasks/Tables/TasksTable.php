@@ -177,7 +177,7 @@ class TasksTable
                     ->indicateUsing(fn (array $data) => ($data['days'] ?? null) ? "No update for {$data['days']}+ days" : null),
 
                 TrashedFilter::make(),
-            ], layout: FiltersLayout::AboveContentCollapsible)
+            ], layout: FiltersLayout::Modal)->filtersFormColumns(2)
             ->filtersFormColumns(3)
             ->deferFilters(false)
 

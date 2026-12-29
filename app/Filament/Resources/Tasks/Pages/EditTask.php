@@ -13,6 +13,11 @@ class EditTask extends EditRecord
 {
     protected static string $resource = TaskResource::class;
 
+    public function hasCombinedRelationManagerTabsWithContent(): bool
+    {
+        return true;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

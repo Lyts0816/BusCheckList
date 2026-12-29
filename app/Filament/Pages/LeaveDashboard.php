@@ -21,7 +21,6 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use Livewire\Attributes\Url;
 use UnitEnum;
 
 class LeaveDashboard extends BaseDashboard implements HasTable
@@ -31,8 +30,10 @@ class LeaveDashboard extends BaseDashboard implements HasTable
         InteractsWithTable::normalizeTableFilterValuesFromQueryString as normalizeTableFilterValuesFromQueryStringForTable;
     }
 
-    #[Url(as: 'tab')]
-    public ?string $activeTab = null;
+    protected function queryString(): array
+    {
+        return ['activeTab' => ['as' => 'tab']];
+    }
 
     protected bool $isCollapsible = true;
 

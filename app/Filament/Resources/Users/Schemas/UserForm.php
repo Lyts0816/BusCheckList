@@ -15,6 +15,12 @@ class UserForm
             ->components([
                 TextInput::make('name')
                     ->required(),
+
+                Select::make('department_id')
+                    ->label('Department')
+                    ->relationship('department', 'name')
+                    ->searchable()
+                    ->preload(),
                 Select::make('role')
                     ->label('Role')
                     ->options([
@@ -30,6 +36,10 @@ class UserForm
                         'accounting_department' => 'Accounting Department',
                         'admin_leave' => 'Admin Leave',
                         'cash_department' => 'Cash Department',
+
+                        //ACCOUNTING USER ROLES
+                        'acctg_admin' => 'Accounting Admin',
+                        'acctg_user' => 'Accounting User',
                     ])
                     ->required(),
                 TextInput::make('email')
@@ -39,7 +49,8 @@ class UserForm
                 // DateTimePicker::make('email_verified_at'),
                 TextInput::make('password')
                     ->password()
-                    ->required(),
+                    ->required(fn(string $operation) => $operation === 'create')
+                    ->dehydrated(fn($state) => filled($state)),
             ]);
     }
 }

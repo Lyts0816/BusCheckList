@@ -21,6 +21,11 @@ class User extends Authenticatable
     const ROLE_USER_PRODUCTION = 'production_department';
     const ROLE_USER_ACCOUNTING = 'accounting_department';
     const ROLE_USER_CASH = 'cash_department';
+
+    //ACCTG DEPARTMENT ROLES
+    const ROLE_ACCTG_ADMIN = 'acctg_admin';
+    const ROLE_ACCTG_USER = 'acctg_user';
+
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
@@ -35,6 +40,7 @@ class User extends Authenticatable
         'email',
         'password',
         'last_activity_at',
+        'department_id',
     ];
 
     /**
@@ -52,9 +58,34 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN;
     }
 
+    public function isAccountingAdmin(): bool
+    {
+        return $this->role === self::ROLE_ACCTG_ADMIN;
+    }
+
+    public function isAccountingUser(): bool
+    {
+        return $this->role === self::ROLE_ACCTG_USER;
+    }
+
+    /**
+     * Task Management module access.
+     */
+    public function canAccessTaskModule(): bool
+    {
+        return $this->isAdmin()
+            || $this->isAccountingAdmin()
+            || $this->isAccountingUser();
+    }
+
     public function isOperations()
     {
         return $this->role === self::ROLE_OPERATIONS;
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Departments::class, 'department_id');
     }
 
     public function isAdminOperations()
@@ -121,7 +152,7 @@ class User extends Authenticatable
     public function canViewleaveModule(): bool
     {
         return $this->isAdmin() || $this->isHrDepartment() || $this->isOperationsDepartment() || $this->isProductionDepartment()
-          || $this->isAccountingDepartment() || $this->isCashDepartment();
+            || $this->isAccountingDepartment() || $this->isCashDepartment();
     }
 
     public function hasAdminLeaveModule(): bool
@@ -129,7 +160,7 @@ class User extends Authenticatable
         return $this->isAdminLeave();
     }
 
-        public function hasSuperAdminLeaveModule(): bool
+    public function hasSuperAdminLeaveModule(): bool
     {
         return $this->isAdmin();
     }
@@ -137,7 +168,7 @@ class User extends Authenticatable
     public function canViewEmployeeModule(): bool
     {
         return $this->isAdmin() || $this->isAdminLeave() || $this->isHrDepartment() || $this->isOperationsDepartment() || $this->isProductionDepartment()
-          || $this->isAccountingDepartment() || $this->isCashDepartment();
+            || $this->isAccountingDepartment() || $this->isCashDepartment();
     }
 
     public function hasAdminEmployeeModule(): bool

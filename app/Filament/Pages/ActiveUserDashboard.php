@@ -13,7 +13,7 @@ class ActiveUserDashboard extends BaseDashboard
 	
         public static function canAccess(): bool
     {
-        return  Auth::user()->role === User::ROLE_ADMIN;
+        return in_array(Auth::user()?->role, [User::ROLE_ADMIN, User::ROLE_USER_MIS], true);
     }
 	protected static string $routePath = '/active-user-dashboard';
 

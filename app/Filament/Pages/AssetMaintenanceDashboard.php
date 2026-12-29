@@ -45,9 +45,7 @@ class AssetMaintenanceDashboard extends BaseDashboard implements HasTable
     public static function canAccess(): bool
     {
         $role = Auth::user()->role;
-        return in_array($role, [
-            User::ROLE_ADMIN || User::ROLE_USER_MIS,
-        ]);
+        return in_array(Auth::user()?->role, [User::ROLE_ADMIN, User::ROLE_USER_MIS], true);
     }
 
     public function mount(): void

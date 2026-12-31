@@ -82,18 +82,45 @@ class ListTasks extends ListRecords
             ->whereDate('due_date', '<', today());
     }
 
+    // Tasks you added or are assigned to (the same rule as your current tab)
+    protected static function mine(Builder $query): Builder
+    {
+        return $query->where(
+            fn($q) => $q->where('assigned_to', auth()->id())->orWhere('created_by', auth()->id())
+        );
+    }
+
+    protected static function onlyOpen(Builder $query): Builder
+    {
+        return $query->whereNotIn('status', ['completed', 'cancelled']);
+    }
+
+    protected static function onlyClosed(Builder $query): Builder
+    {
+        return $query->whereIn('status', ['completed', 'cancelled']);
+    }
+
     public function getTabs(): array
     {
         return [
-            'all' => Tab::make('All'),
+            'mine_open' => Tab::make('My open tasks')
+                ->icon('heroicon-m-user')
+                ->modifyQueryUsing(fn(Builder $query) => self::onlyOpen(self::mine($query)))
+                ->badge(self::onlyOpen(self::mine(Task::query()))->count())
+                ->badgeColor('warning'),
 
-            'mine' => Tab::make('My tasks')
-                ->modifyQueryUsing(fn(Builder $query) => $query->where(
-                    fn($q) => $q->where('assigned_to', auth()->id())->orWhere('created_by', auth()->id())
-                )),
+            'mine_closed' => Tab::make('My closed tasks')
+                ->icon('heroicon-m-check-circle')
+                ->modifyQueryUsing(fn(Builder $query) => self::onlyClosed(self::mine($query)))
+                ->badge(self::onlyClosed(self::mine(Task::query()))->count())
+                ->badgeColor('success'),
+
+            'all' => Tab::make('All')
+                ->badge(Task::query()->count()),
 
             'open' => Tab::make('Open')
-                ->modifyQueryUsing(fn(Builder $query) => $query->whereNotIn('status', ['completed', 'cancelled'])),
+                ->modifyQueryUsing(fn(Builder $query) => self::onlyOpen($query))
+                ->badge(self::onlyOpen(Task::query())->count()),
 
             'attention' => Tab::make('Needs attention')
                 ->modifyQueryUsing(fn(Builder $query) => self::needsAttention($query))
@@ -106,7 +133,8 @@ class ListTasks extends ListRecords
                 ->badgeColor('danger'),
 
             'completed' => Tab::make('Completed')
-                ->modifyQueryUsing(fn(Builder $query) => $query->where('status', 'completed')),
+                ->modifyQueryUsing(fn(Builder $query) => $query->where('status', 'completed'))
+                ->badge(Task::query()->where('status', 'completed')->count()),
         ];
     }
 }
